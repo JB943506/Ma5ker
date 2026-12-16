@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mask3r</title>
+    <style>
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+      }
+
+      body {
+          font-family: 'Arial', sans-serif;
+          background-color: #111;
+          color: #fff;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          min-height: 100vh;
+          transition: background-color 0.3s ease;
+      }
+
+      .container {
+          background-color: #222;
+          padding: 30px;
+          border-radius: 12px;
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+          width: 100%;
+          max-width: 450px;
+      }
+
+      h1 {
+          font-size: 2rem;
+          text-align: center;
+          color: #fff;
+          margin-bottom: 20px;
+          letter-spacing: 2px;
+          text-shadow:
+              0 0 20px rgba(0, 0, 0, 0.6),
+              0 0 30px rgba(0, 0, 0, 0.6),
+              0 0 40px rgba(0, 0, 0, 0.5),
+              0 0 50px rgba(0, 0, 0, 0.4),
+              0 0 60px rgba(0, 0, 0, 0.3),
+              0 0 70px rgba(0, 0, 0, 0.2);
+          animation: auraAnimation 2s infinite alternate, colorChange 3s infinite alternate;
+      }
+
+      @keyframes auraAnimation {
+          0% {
+              text-shadow:
+                  0 0 20px rgba(0, 0, 0, 0.6),
+                  0 0 30px rgba(0, 0, 0, 0.6),
+                  0 0 40px rgba(0, 0, 0, 0.5),
+                  0 0 50px rgba(0, 0, 0, 0.4),
+                  0 0 60px rgba(0, 0, 0, 0.3),
+                  0 0 70px rgba(0, 0, 0, 0.2);
+          }
+          50% {
+              text-shadow:
+                  0 0 30px rgba(0, 0, 0, 0.7),
+                  0 0 40px rgba(0, 0, 0, 0.7),
+                  0 0 50px rgba(0, 0, 0, 0.6),
+                  0 0 60px rgba(0, 0, 0, 0.5),
+                  0 0 70px rgba(0, 0, 0, 0.4),
+                  0 0 80px rgba(0, 0, 0, 0.3);
+          }
+          100% {
+              text-shadow:
+                  0 0 40px rgba(0, 0, 0, 0.8),
+                  0 0 50px rgba(0, 0, 0, 0.8),
+                  0 0 60px rgba(0, 0, 0, 0.7),
+                  0 0 70px rgba(0, 0, 0, 0.6),
+                  0 0 80px rgba(0, 0, 0, 0.5),
+                  0 0 90px rgba(0, 0, 0, 0.4);
+          }
+      }
+
+      @keyframes colorChange {
+          0% {
+              color: #fff;
+          }
+          50% {
+              color: #aaa;
+          }
+          100% {
+              color: #fff;
+          }
+      }
+
+      label {
+          display: block;
+          font-size: 1rem;
+          margin-bottom: 5px;
+          color: #ccc;
+          font-weight: bold;
+      }
+
+      input, select, button {
+          width: 100%;
+          padding: 12px;
+          margin-bottom: 15px;
+          border: none;
+          border-radius: 8px;
+          background-color: #333;
+          color: #fff;
+          font-size: 1rem;
+          transition: all 0.3s ease;
+          position: relative;
+          overflow: hidden;
+      }
+
+      input:focus, select:focus, button:focus {
+          outline: none;
+          border: 2px solid #007BFF;
+      }
+
+      button {
+          background-color: #007BFF;
+          color: #fff;
+          cursor: pointer;
+          font-weight: bold;
+          transition: all 0.4s ease;
+          position: relative;
+          overflow: hidden;
+      }
+
+      button:hover {
+          background-color: #0056b3;
+          transform: scale(1.05);
+      }
+
+      button:active {
+          background-color: #003f8e;
+          transform: scale(1.1);
+      }
+
+      button::before {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 300%;
+          height: 300%;
+          background-color: #111;
+          transition: width 0.4s ease, height 0.4s ease, top 0.4s ease, left 0.4s ease;
+          border-radius: 50%;
+          transform: translate(-50%, -50%);
+          z-index: 0;
+      }
+
+      button:hover::before {
+          width: 350%;
+          height: 350%;
+          top: -25%;
+          left: -25%;
+      }
+
+      button span {
+          position: relative;
+          z-index: 1;
+      }
+
+      button:hover {
+          box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+      }
+
+      .footer {
+          font-size: 0.9rem;
+          text-align: center;
+          color: #aaa;
+          margin-top: 15px;
+      }
+
+      .footer a {
+          color: #007BFF;
+          text-decoration: none;
+      }
+
+      .footer a:hover {
+          text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Ma5ker</h1>
+
+      <label for="url-input">Enter URL for Embed:</label>
+      <input
+        type="text"
+        id="url-input"
+        placeholder="Enter the URL that you want the file to open"
+      />
+
+      <label for="title-input">Enter Page Title:</label>
+      <input
+        type="text"
+        id="title-input"
+        placeholder="Enter the title for the file tab"
+      />
+
+     
+
+      
+      <button id="generate-button"><span>Download File</span></button>
+
+      <div class="footer">
+        Made by <a href="https://github.com/Blobby-Boi/"><br>Blobby Boi</a>
+      </div>
+      <div class="footer">
+        Contributed by <br><a href="https://github.com/jOaawd">FMODE</a><br><a href="https://github.com/sebastian-92">CBass92</a>
+      </div>
+      <div class="footer">
+        Edited by <a href="https://github.com/JB943506/"><br>JB/943506</a>
+      </div>
+    </div>
+
+    <script>
+      const normalizeUrl = (url) => {
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+          return "https://" + url;
+        }
+        return url;
+      };
+
+      
+      document
+        .getElementById("generate-button")
+        .addEventListener("click", () => {
+          const url = normalizeUrl(
+            document.getElementById("url-input").value.trim()
+          );
+          const titleInput = document.getElementById("title-input");
+          const title = titleInput.value.trim() || "Iframe Page";
+
+          const faviconInput = document.getElementById("favicon-input");
+          let faviconUrl = "";
+
+          
+          if (faviconInput.files.length > 0) {
+            const reader = new FileReader();
+            reader.onloadend = function () {
+              faviconUrl = reader.result;
+              generateFile(faviconUrl);
+            };
+            reader.readAsDataURL(faviconInput.files[0]);
+          } else if (!faviconUrl) {
+            faviconUrl = `https://www.google.com/s2/favicons?sz=64&domain=${url}`;
+            generateFile(faviconUrl);
+          } else {
+            generateFile(faviconUrl);
+          }
+
+          function generateFile(faviconUrl) {
+            const htmlContent = `
+                          <!DOCTYPE html>
+                          <html lang="en">
+                          <head>
+                              <meta charset="UTF-8">
+                              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                              <title>${title}</title>
+                              <link rel="icon" href="${faviconUrl}" type="image/x-icon">
+                              <style>
+                                  body, html {
+                                      margin: 0;
+                                      padding: 0;
+                                      height: 100%;
+                                      overflow: hidden;
+                                      background-color: #111;
+                                  }
+                                  embed {
+                                      width: 100%;
+                                      height: 100%;
+                                      border: none;
+                                  }
+                              </style>
+                          </head>
+                          <body>
+                              <embed src="${url}"></embed>
+                          </body>
+                          </html>
+                      `;
+
+            const blob = new Blob([htmlContent], { type: "text/html" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `${title.replace(/\s+/g, "_")}.html`;
+            link.click();
+          }
+        });
+    </script>
+  </body>
+</html>
