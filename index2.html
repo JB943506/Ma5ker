@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mask3r</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #111;
+        color: #fff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        background: #222;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+        width: 100%;
+        max-width: 450px;
+      }
+
+      h1 {
+        font-size: 2rem;
+        text-align: center;
+        margin-bottom: 20px;
+        letter-spacing: 2px;
+        animation: colorChange 3s infinite alternate;
+      }
+
+      @keyframes colorChange {
+        to { color: #aaa; }
+      }
+
+      label {
+        display: block;
+        font-size: 1rem;
+        margin-bottom: 6px;
+        color: #ccc;
+        font-weight: bold;
+      }
+
+      input,
+      select,
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        background: #333;
+        color: #fff;
+        font-size: 1rem;
+      }
+
+      input:focus,
+      select:focus,
+      button:focus-visible {
+        outline: 2px solid #54a3ff;
+        outline-offset: 2px;
+      }
+
+      button {
+        background: #007bff;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      button:hover {
+        background: #0056b3;
+        transform: translateY(-1px);
+      }
+
+      .footer {
+        font-size: 0.9rem;
+        text-align: center;
+        color: #aaa;
+        margin-top: 15px;
+      }
+
+      .footer a {
+        color: #54a3ff;
+        text-decoration: none;
+      }
+
+      .footer a:hover {
+        text-decoration: underline;
+      }
+
+      #status {
+        min-height: 1.25em;
+        margin: 0 0 12px;
+        color: #b9e6c5;
+        text-align: center;
+        font-size: 0.9rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h1>Ma5ker</h1>
+
+      <label for="url-input">Enter URL for Embed:</label>
+      <input
+        type="text"
+        id="url-input"
+        placeholder="Enter the URL that you want the file to open"
+        autocomplete="url"
+      />
+
+      <label for="title-input">Enter Page Title:</label>
+      <input
+        type="text"
+        id="title-input"
+        placeholder="Enter the title for the file tab"
+      />
+
+      <label for="action-select">Output action:</label>
+      <select id="action-select">
+        <option value="download">Download HTML file</option>
+        <option value="about">Open in about:blank</option>
+        <option value="blob">Open as blob:</option>
+        <option value="copy">Copy data URI</option>
+      </select>
+
+      <label for="encoding-select">Data URI encoding:</label>
+      <select id="encoding-select">
+        <option value="base64">Base64</option>
+        <option value="url">URL encoded</option>
+        <option value="raw">Unencoded</option>
+      </select>
+
+      <button id="generate-button" type="button">Generate</button>
+      <p id="status" role="status" aria-live="polite"></p>
+
+      <div class="footer">
+        Made by <a href="https://github.com/Blobby-Boi/" target="_blank" rel="noopener noreferrer"><br />Blobby Boi</a>
+      </div>
+      <div class="footer">
+        Contributed by<br />
+        <a href="https://github.com/jOaawd" target="_blank" rel="noopener noreferrer">FMODE</a><br />
+        <a href="https://github.com/sebastian-92" target="_blank" rel="noopener noreferrer">CBass92</a>
+      </div>
+      <div class="footer">
+        Edited by <a href="https://github.com/JB943506/" target="_blank" rel="noopener noreferrer"><br />JB/943506</a>
+      </div>
+    </main>
+
+    <script>
+      const normalizeUrl = (value) => {
+        const url = value.trim();
+        return /^https?:\/\//i.test(url) ? url : `https://${url}`;
+      };
+
+      const escapeHtml = (value) =>
+        value.replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[character]);
+
+      const createPage = (url, title) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(title)}</title>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #111; }
+    iframe { display: block; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <iframe src="${escapeHtml(url)}" title="${escapeHtml(title)}"></iframe>
+</body>
+</html>`;
+
+      const toBase64 = (text) => {
+        const bytes = new TextEncoder().encode(text);
+        let binary = "";
+        bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+        return btoa(binary);
+      };
+
+      const createDataUri = (html, encoding) => {
+        const prefix = "data:text/html;charset=utf-8";
+        if (encoding === "base64") return `${prefix};base64,${toBase64(html)}`;
+        if (encoding === "url") return `${prefix},${encodeURIComponent(html)}`;
+        return `${prefix},${html}`;
+      };
+
+      const copyText = async (text) => {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = text;
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        const copied = document.execCommand("copy");
+        temporaryInput.remove();
+        if (!copied) throw new Error("Clipboard access is unavailable.");
+      };
+
+      document.getElementById("generate-button").addEventListener("click", async () => {
+        const status = document.getElementById("status");
+        const rawUrl = document.getElementById("url-input").value.trim();
+        if (!rawUrl) {
+          status.textContent = "Enter a URL first.";
+          document.getElementById("url-input").focus();
+          return;
+        }
+
+        const url = normalizeUrl(rawUrl);
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(url);
+        } catch {
+          status.textContent = "Enter a valid URL.";
+          return;
+        }
+        if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+          status.textContent = "Only HTTP and HTTPS URLs are supported.";
+          return;
+        }
+
+        const title = document.getElementById("title-input").value.trim() || "Iframe Page";
+        const html = createPage(url, title);
+        const action = document.getElementById("action-select").value;
+        status.textContent = "";
+
+        if (action === "download") {
+          const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+          const objectUrl = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = objectUrl;
+          link.download = `${title.replace(/[\\/:*?"<>|]/g, "_").replace(/\s+/g, "_") || "Iframe_Page"}.html`;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+          status.textContent = "HTML file download started.";
+        } else if (action === "about") {
+          const newWindow = window.open("about:blank", "_blank");
+          if (!newWindow) {
+            status.textContent = "The new tab was blocked. Allow pop-ups and try again.";
+            return;
+          }
+          newWindow.document.open();
+          newWindow.document.write(html);
+          newWindow.document.close();
+          status.textContent = "Opened in a new about:blank tab.";
+        } else if (action === "blob") {
+          const objectUrl = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+          const newWindow = window.open(objectUrl, "_blank");
+          if (!newWindow) {
+            URL.revokeObjectURL(objectUrl);
+            status.textContent = "The new tab was blocked. Allow pop-ups and try again.";
+            return;
+          }
+          status.textContent = "Opened the generated page as a blob URL.";
+        } else {
+          try {
+            const dataUri = createDataUri(html, document.getElementById("encoding-select").value);
+            await copyText(dataUri);
+            status.textContent = "Data URI copied to the clipboard.";
+          } catch (error) {
+            status.textContent = error.message || "Could not copy the data URI.";
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
